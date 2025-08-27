@@ -25,6 +25,25 @@ class UserService {
     }
   }
 
+  /// GET: Lấy user theo ID
+  Future<User?> getUserById(String id) async {
+    String url = "$baseUrl/api/users/$id";
+
+    try {
+      final response = await httpService.get(url);
+
+      if (response is Map && response[F_STATUS] == F_SUCCESS) {
+        final data = response["data"];
+        return User.fromJson(data);
+      } else {
+        throw Exception("Invalid response format: $response");
+      }
+    } catch (e) {
+      if (kDebugMode) print("Get User By Id Error: $e");
+      return null;
+    }
+  }
+
   /// POST: Thêm user mới
   Future<User?> addUser(String name, String email, int age) async {
     String url = "$baseUrl/api/users";

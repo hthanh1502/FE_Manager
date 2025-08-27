@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_node/services/auth_service.dart';
+import 'package:flutter_node/views/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -13,22 +15,53 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isLoading = false;
   bool _rememberMe = false;
+  bool _showPassword = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLoginInfo(); // 👉 Khi mở màn hình thì auto load email/pass đã lưu
+  }
+
+  Future<void> _saveLoginInfo(String email, String password) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_rememberMe) {
+      await prefs.setString("email", email);
+      await prefs.setString("password", password);
+    } else {
+      await prefs.remove("email");
+      await prefs.remove("password");
+    }
+  }
+
+  Future<void> _loadLoginInfo() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _emailController.text = prefs.getString("email") ?? "";
+      _passwordController.text = prefs.getString("password") ?? "";
+      _rememberMe = prefs.getString("email") != null;
+    });
+  }
 
   void _login() async {
     setState(() => _isLoading = true);
 
-    final user = await authService.login(
+    final result = await authService.login(
       _emailController.text.trim(),
       _passwordController.text.trim(),
     );
 
     setState(() => _isLoading = false);
 
-    if (user != null) {
+    if (result != null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Login successful")));
 
-      // Chuyển sang trang Home
-      Navigator.pushReplacementNamed(context, "/users", arguments: user);
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HomeScreen(user: result["user"], token: result["token"]),
+        ),
+      );
     } else {
       ScaffoldMessenger.of(
         context,
@@ -82,8 +115,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       labelText: "Password",
                       prefixIcon: Icon(Icons.lock),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      suffixIcon: IconButton(
+                        icon: Icon(_showPassword ? Icons.visibility : Icons.visibility_off),
+                        onPressed: () {
+                          setState(() {
+                            _showPassword = !_showPassword;
+                          });
+                        },
+                      ),
                     ),
-                    obscureText: true,
+                    obscureText: !_showPassword,
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -92,6 +133,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         value: _rememberMe,
                         onChanged: (value) {
                           setState(() {
+                            _saveLoginInfo(
+                              _emailController.text.trim(),
+                              _passwordController.text.trim(),
+                            );
                             _rememberMe = value ?? false;
                           });
                         },

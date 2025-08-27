@@ -12,12 +12,13 @@ class AuthService {
       debugPrint("Login response: $response");
 
       if (response["status"] == "success") {
+        // Trả về full thông tin: token + user
         return {"token": response["token"], "user": response["user"]};
       } else {
         return null;
       }
     } catch (e) {
-      if (kDebugMode) print("Login Error: $e");
+      debugPrint("Login Error: $e");
       return null;
     }
   }
