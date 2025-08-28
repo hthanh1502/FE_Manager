@@ -8,7 +8,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await windowManager.ensureInitialized();
 
-  WindowOptions windowOptions = const WindowOptions(minimumSize: Size(640, 320));
+  WindowOptions windowOptions =
+      const WindowOptions(minimumSize: Size(640, 320));
 
   windowManager.waitUntilReadyToShow(windowOptions, () async {
     await windowManager.show();

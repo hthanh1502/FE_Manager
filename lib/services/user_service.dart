@@ -62,7 +62,9 @@ class UserService {
         debugPrint("Data: ${response["data"]}");
       }
 
-      if (response is Map && response[F_STATUS] == F_SUCCESS && response["data"] != null) {
+      if (response is Map &&
+          response[F_STATUS] == F_SUCCESS &&
+          response["data"] != null) {
         return User.fromJson(response["data"]);
       } else {
         debugPrint("addUser - Unexpected format: $response");
@@ -75,7 +77,8 @@ class UserService {
   }
 
   /// PUT: Cập nhật user
-  Future<User?> updateUser(String id, String name, String email, int age) async {
+  Future<User?> updateUser(
+      String id, String name, String email, int age) async {
     String url = "$baseUrl/api/users/$id";
 
     try {
@@ -85,7 +88,9 @@ class UserService {
       );
       debugPrint("UpdateUser raw response: $response");
 
-      if (response is Map && response[F_STATUS] == F_SUCCESS && response["data"] != null) {
+      if (response is Map &&
+          response[F_STATUS] == F_SUCCESS &&
+          response["data"] != null) {
         return User.fromJson(response["data"]);
       } else {
         debugPrint("updateUser - Unexpected format: $response");
@@ -112,6 +117,25 @@ class UserService {
     } catch (e) {
       if (kDebugMode) print("Delete User Error: $e");
       return ActionResult("ERROR", e.toString());
+    }
+  }
+
+  // list roles
+  Future<List<Role>> listRoles() async {
+    String url = "$baseUrl/api/roles";
+
+    try {
+      final response = await httpService.get(url);
+
+      if (response is Map && response[F_STATUS] == F_SUCCESS) {
+        final data = response["data"] as List;
+        return data.map((e) => Role.fromJson(e)).toList();
+      } else {
+        throw Exception("Invalid response format: $response");
+      }
+    } catch (e) {
+      if (kDebugMode) print("List Roles Error: $e");
+      rethrow;
     }
   }
 }
