@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_node/views/home_screen.dart';
-import 'views/user_list_screen.dart';
 import 'views/login_screen.dart';
 import 'package:window_manager/window_manager.dart';
 
